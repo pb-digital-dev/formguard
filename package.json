@@ -1,0 +1,9 @@
+{
+  "name": "@pbdd/formguard",
+  "version": "1.0.0",
+  "description": "One bot gate + store-first inquiry log for every contact form on afm2 and TMS (vendored into each app by sync.sh)",
+  "main": "src/formguard.js",
+  "scripts": { "test": "node --test test/test.js", "sync": "bash sync.sh", "check": "bash check.sh" },
+  "license": "UNLICENSED",
+  "private": true
+}
