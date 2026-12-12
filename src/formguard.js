@@ -71,13 +71,22 @@ function createFormGuard(opts) {
     return { ok: true, age };
   }
 
+  // Previous schemes, accepted until `legacy.until` so pages cached before a deploy keep working:
+  //   { tsField, keyField, keyFn }  — a stamp field plus a key the old page script derived from it
+  //   { tokenFn }                   — a single old-format token in the main field; tokenFn(raw) -> millis or null
   function verifyLegacy(body, at) {
     const L = o.legacy;
     if (!L || !(new Date(L.until).getTime() > at)) return null;
-    const ts = Number(body[L.tsField || '_ts']) || 0;
-    const key = String(body[L.keyField || '_k'] == null ? '' : body[L.keyField || '_k']);
-    if (!ts || !key) return null;
-    if (!safeEqual(key, String(L.keyFn(ts)))) return { ok: false, reason: 'bad-token' };
+    let ts;
+    if (L.tokenFn) {
+      ts = L.tokenFn(body[o.field]);
+      if (!ts) return null;
+    } else {
+      ts = Number(body[L.tsField || '_ts']) || 0;
+      const key = String(body[L.keyField || '_k'] == null ? '' : body[L.keyField || '_k']);
+      if (!ts || !key) return null;
+      if (!safeEqual(key, String(L.keyFn(ts)))) return { ok: false, reason: 'bad-token' };
+    }
     const age = at - ts;
     if (age < o.minAgeMs) return { ok: false, reason: 'too-fast', age };
     if (age > o.maxAgeMs) return { ok: false, reason: 'stale', age };
@@ -95,7 +104,8 @@ function createFormGuard(opts) {
       ? { ok: false, reason, age, status: 400, message: STALE_MESSAGE, silent: false }
       : { ok: false, reason, age, status: 200, silent: true };
     if (String(b[o.honeypot] == null ? '' : b[o.honeypot]).trim()) return fail('honeypot');
-    let v = b[o.field] != null && b[o.field] !== '' ? verify(b[o.field], at) : (verifyLegacy(b, at) || { ok: false, reason: 'no-token' });
+    let v = b[o.field] != null && b[o.field] !== '' ? verify(b[o.field], at) : { ok: false, reason: 'no-token' };
+    if (!v.ok && (v.reason === 'no-token' || v.reason === 'bad-token')) v = verifyLegacy(b, at) || v;
     if (!v.ok) return fail(v.reason, v.age);
     let links = 0;
     for (const f of o.textFields) links += countLinks(b[f]);

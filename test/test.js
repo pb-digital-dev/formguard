@@ -36,6 +36,13 @@ test('legacy key accepted until the date, then not', () => {
   const past = createFormGuard({ secret: 's', log: () => {}, legacy: { tsField: '_ts', keyField: '_k', keyFn, until: new Date(now - 1000).toISOString() } });
   assert.equal(past.check({ _ts: String(now - 5000), _k: String(keyFn(now - 5000)) }, { now }).reason, 'no-token');
 });
+test('legacy single-field token (tokenFn) accepted until the date', () => {
+  const tokenFn = (raw) => { const m = String(raw || '').match(new RegExp('^([0-9]+)[.]old$')); return m ? Number(m[1]) : null; };
+  const lg = createFormGuard({ secret: 's', log: () => {}, legacy: { tokenFn, until: new Date(now + 86400e3).toISOString() } });
+  assert.equal(lg.check({ _fg: `${now - 5000}.old` }, { now }).ok, true);
+  assert.equal(lg.check({ _fg: `${now - 5000}.nope` }, { now }).reason, 'bad-token');
+  assert.equal(lg.check({ _fg: lg.token(now - 5000) }, { now }).ok, true);
+});
 test('express middleware drops silently and logs', async () => {
   const lines = []; const gg = createFormGuard({ secret: 's', log: (l) => lines.push(l), name: 'unit' });
   const mw = gg.express();
