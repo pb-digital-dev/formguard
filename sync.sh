@@ -25,6 +25,8 @@ PAIRS=(
   "src/inquiry-store.js|$R/eastcoastoffense/lib/inquiry-store.js"
   "src/formguard.js|$R/ezcall/server/src/lib/formguard.cjs"
   "src/formguard.js|$R/goldentouchcraps/lib/formguard-core.js"
+  "src/formguard.js|$R/pbdd/lib/formguard.js"
+  "src/formguard.browser.js|$R/pbdd/public/js/formguard.browser.js"
 )
 for pair in "${PAIRS[@]}"; do
   src="${pair%%|*}"; dst="${pair##*|}"
