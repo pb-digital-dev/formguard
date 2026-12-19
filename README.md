@@ -1,9 +1,25 @@
 # formguard
 
-One bot gate and one store-first inquiry log for every contact form Palm Beach Digital Design runs
-(afm2 and TMS). Written after the December 2026 Amazon SES pause, when the same copy-pasted guard
-(`if (ts && …)`) turned out to live in four handlers and an auto-reply to the visitor's typed address in nine
-sites. Fix it here once; `sync.sh` copies it into every app; `check.sh` proves the copies match.
+A small, dependency-free bot gate and store-first inquiry log for contact forms, shared by nine
+Node applications I run (Express, Fastify and plain static sites). One module, copied into each app by
+`sync.sh`, with `check.sh` to prove every copy still matches the source.
+
+Why it exists: in December 2026 a wave of form spam got an Amazon SES account paused. The audit found the
+same hand-written timing check living in four handlers, and nine sites that auto-replied to whatever
+address a bot typed. The fix had to be written once and proven everywhere, so it became this module.
+
+## Usage
+
+```js
+const { createFormGuard } = require('./lib/formguard');
+const guard = createFormGuard({ secret: process.env.FORMGUARD_SECRET });
+
+app.get('/contact/token', guard.tokenRoute());   // static pages fetch a token
+app.post('/contact', guard.express(), handler);  // drops never reach the handler
+```
+
+Server-rendered pages call `guard.hiddenInputs()` inside the form instead of fetching a token. Static
+pages include `formguard.browser.js` and call `FormGuard.arm(form, { url: '/contact' })`.
 
 ## Files
 

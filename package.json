@@ -1,9 +1,25 @@
 {
-  "name": "@pbdd/formguard",
+  "name": "formguard",
   "version": "1.0.0",
-  "description": "One bot gate + store-first inquiry log for every contact form on afm2 and TMS (vendored into each app by sync.sh)",
+  "description": "Dependency-free bot gate (signed form tokens, honeypot, link limit) and store-first inquiry log for Node contact forms",
   "main": "src/formguard.js",
-  "scripts": { "test": "node --test test/test.js", "sync": "bash sync.sh", "check": "bash check.sh" },
-  "license": "UNLICENSED",
-  "private": true
+  "scripts": {
+    "test": "node --test test/test.js",
+    "sync": "bash sync.sh",
+    "check": "bash check.sh"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pb-digital-dev/formguard.git"
+  },
+  "author": "Mark Taylor (https://palmbeachdigitaldesign.com)",
+  "keywords": [
+    "contact-form",
+    "spam",
+    "honeypot",
+    "hmac",
+    "express",
+    "fastify"
+  ]
 }
